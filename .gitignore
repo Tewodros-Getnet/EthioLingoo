@@ -1,8 +1,8 @@
 # Firebase
 .firebase/
-.firebaserc
 firebase-debug.log
 firebase-debug.*.log
+# Note: .firebaserc is included (project configuration)
 
 # Firebase Functions
 firebase-functions/lib/
