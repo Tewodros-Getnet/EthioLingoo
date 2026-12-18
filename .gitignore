@@ -2,11 +2,13 @@
 .firebase/
 firebase-debug.log
 firebase-debug.*.log
-# Note: .firebaserc is included (project configuration)
+firestore-debug.log
 
-# Firebase Functions
-firebase-functions/lib/
-firebase-functions/node_modules/
+# Backend (Node.js API)
+backend/node_modules/
+backend/dist/
+backend/.env
+backend/serviceAccountKey.json
 
 # Flutter/Dart
 mobile-app/.dart_tool/

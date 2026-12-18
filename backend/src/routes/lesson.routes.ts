@@ -1,0 +1,25 @@
+import { Router } from 'express';
+import { LessonController } from '../controllers/lesson.controller';
+import { authenticate } from '../middleware/auth.middleware';
+import { requireActiveAccount } from '../middleware/authorization.middleware';
+
+const router = Router();
+const lessonController = new LessonController();
+
+// All routes require authentication and active account
+router.use(authenticate);
+router.use(requireActiveAccount);
+
+/**
+ * POST /api/lessons/complete
+ * Complete a lesson and calculate XP, streaks
+ */
+router.post('/complete', lessonController.completeLesson);
+
+/**
+ * GET /api/lessons/:lessonId/progress
+ * Get user's progress for a specific lesson
+ */
+router.get('/:lessonId/progress', lessonController.getLessonProgress);
+
+export default router;
