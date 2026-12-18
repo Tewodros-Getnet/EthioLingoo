@@ -1,0 +1,105 @@
+import { NavLink } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { useAuthStore } from '../../store/authStore';
+import { signOut } from 'firebase/auth';
+import { auth } from '../../lib/firebase';
+
+interface SidebarProps {
+  onClose: () => void;
+}
+
+export default function Sidebar({ onClose }: SidebarProps) {
+  const user = useAuthStore((state) => state.user);
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    useAuthStore.getState().signOut();
+  };
+
+  const navItems = [
+    { to: '/', icon: '📊', label: 'Dashboard', end: true },
+    { to: '/languages', icon: '🌍', label: 'Languages' },
+    { to: '/levels', icon: '📈', label: 'Levels' },
+    { to: '/units', icon: '📚', label: 'Units' },
+    { to: '/lessons', icon: '📖', label: 'Lessons' },
+    { to: '/questions', icon: '❓', label: 'Questions' },
+    { to: '/content-review', icon: '✅', label: 'Content Review' },
+    { to: '/users', icon: '👥', label: 'Users' },
+  ];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="w-64 h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white shadow-2xl flex flex-col"
+    >
+      {/* Logo */}
+      <div className="p-6 border-b border-gray-700">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', delay: 0.2 }}
+          className="flex items-center space-x-3"
+        >
+          <div className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center">
+            <span className="text-2xl">🇪🇹</span>
+          </div>
+          <div>
+            <h1 className="text-xl font-bold">EthioLingo</h1>
+            <p className="text-xs text-gray-400">Admin Dashboard</p>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+        {navItems.map((item, index) => (
+          <motion.div
+            key={item.to}
+            initial={{ x: -50, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: index * 0.05 }}
+          >
+            <NavLink
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                `flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
+                  isActive
+                    ? 'bg-gradient-primary text-white shadow-lg'
+                    : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                }`
+              }
+            >
+              <span className="text-2xl">{item.icon}</span>
+              <span className="font-medium">{item.label}</span>
+            </NavLink>
+          </motion.div>
+        ))}
+      </nav>
+
+      {/* User Info */}
+      <div className="p-4 border-t border-gray-700">
+        <div className="flex items-center space-x-3 p-3 bg-gray-800 rounded-lg">
+          <div className="w-10 h-10 bg-gradient-warning rounded-full flex items-center justify-center">
+            <span className="text-xl">{user?.email?.charAt(0).toUpperCase()}</span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate">{user?.email}</p>
+            <p className="text-xs text-gray-400">Administrator</p>
+          </div>
+        </div>
+        
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={handleSignOut}
+          className="mt-3 w-full flex items-center justify-center space-x-2 px-4 py-2 bg-error-500 hover:bg-error-600 rounded-lg transition-colors"
+        >
+          <span>🚪</span>
+          <span>Sign Out</span>
+        </motion.button>
+      </div>
+    </motion.div>
+  );
+}
