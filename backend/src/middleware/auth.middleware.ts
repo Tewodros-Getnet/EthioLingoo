@@ -6,7 +6,7 @@ export interface AuthRequest extends Request {
   user?: {
     uid: string;
     email?: string;
-    emailVerified: boolean;
+    emailVerified?: boolean;
   };
 }
 
@@ -15,7 +15,7 @@ export interface AuthRequest extends Request {
  */
 export const authenticate = async (
   req: AuthRequest,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {

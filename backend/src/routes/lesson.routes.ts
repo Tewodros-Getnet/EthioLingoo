@@ -11,6 +11,12 @@ router.use(authenticate);
 router.use(requireActiveAccount);
 
 /**
+ * POST /api/lessons/check-answer
+ * Check a single answer using AI (for translate/fill_blank exercises)
+ */
+router.post('/check-answer', lessonController.checkAnswer);
+
+/**
  * POST /api/lessons/complete
  * Complete a lesson and calculate XP, streaks
  */

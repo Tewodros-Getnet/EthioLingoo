@@ -11,6 +11,7 @@ import lessonRoutes from './routes/lesson.routes';
 import contentRoutes from './routes/content.routes';
 import userRoutes from './routes/user.routes';
 import adminRoutes from './routes/admin.routes';
+import aiRoutes from './routes/ai.routes';
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use('/api/lessons', lessonRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Error handling
 app.use(notFoundHandler);
