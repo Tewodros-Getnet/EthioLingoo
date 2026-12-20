@@ -10,22 +10,44 @@ interface SidebarProps {
 
 export default function Sidebar({ onClose }: SidebarProps) {
   const user = useAuthStore((state) => state.user);
+  const userRole = useAuthStore((state) => state.userRole);
 
   const handleSignOut = async () => {
     await signOut(auth);
     useAuthStore.getState().signOut();
   };
 
-  const navItems = [
+  // Navigation items for Content Manager
+  const contentManagerItems = [
     { to: '/', icon: '📊', label: 'Dashboard', end: true },
     { to: '/languages', icon: '🌍', label: 'Languages' },
     { to: '/levels', icon: '📈', label: 'Levels' },
     { to: '/units', icon: '📚', label: 'Units' },
     { to: '/lessons', icon: '📖', label: 'Lessons' },
     { to: '/questions', icon: '❓', label: 'Questions' },
+  ];
+
+  // Additional items for Admin only
+  const adminOnlyItems = [
     { to: '/content-review', icon: '✅', label: 'Content Review' },
     { to: '/users', icon: '👥', label: 'Users' },
   ];
+
+  // Combine nav items based on role
+  const navItems = userRole === 'admin' 
+    ? [...contentManagerItems, ...adminOnlyItems]
+    : contentManagerItems;
+
+  const getRoleBadge = () => {
+    if (userRole === 'admin') {
+      return { text: 'Administrator', color: 'bg-gradient-to-r from-error-500 to-error-600' };
+    } else if (userRole === 'content_manager') {
+      return { text: 'Content Manager', color: 'bg-gradient-to-r from-primary-500 to-primary-600' };
+    }
+    return { text: 'User', color: 'bg-gray-600' };
+  };
+
+  const roleBadge = getRoleBadge();
 
   return (
     <motion.div
@@ -86,7 +108,9 @@ export default function Sidebar({ onClose }: SidebarProps) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium truncate">{user?.email}</p>
-            <p className="text-xs text-gray-400">Administrator</p>
+            <div className={`inline-block mt-1 px-2 py-0.5 ${roleBadge.color} rounded text-xs font-semibold`}>
+              {roleBadge.text}
+            </div>
           </div>
         </div>
         

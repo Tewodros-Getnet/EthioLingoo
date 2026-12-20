@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../../lib/firebase';
-import { useAuthStore } from '../../store/authStore';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '../../lib/firebase';
+import { useAuthStore, UserRole } from '../../store/authStore';
 import { motion } from 'framer-motion';
 
 export default function SignInPage() {
@@ -13,6 +14,7 @@ export default function SignInPage() {
   
   const navigate = useNavigate();
   const setUser = useAuthStore((state) => state.setUser);
+  const setUserRole = useAuthStore((state) => state.setUserRole);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,7 +23,29 @@ export default function SignInPage() {
 
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
+      
+      // Check user role in Firestore
+      const roleDoc = await getDoc(doc(db, 'adminRoles', result.user.uid));
+      
+      if (!roleDoc.exists()) {
+        // User is a learner (not allowed in dashboard)
+        await auth.signOut();
+        setError('Access denied. This dashboard is for Content Managers and Administrators only.');
+        setLoading(false);
+        return;
+      }
+
+      const userRole = roleDoc.data()?.role as UserRole;
+      
+      if (userRole !== 'content_manager' && userRole !== 'admin') {
+        await auth.signOut();
+        setError('Access denied. Insufficient permissions.');
+        setLoading(false);
+        return;
+      }
+
       setUser(result.user);
+      setUserRole(userRole);
       navigate('/');
     } catch (err: any) {
       setError(err.message || 'Failed to sign in');
@@ -50,7 +74,8 @@ export default function SignInPage() {
         <h1 className="text-3xl font-bold bg-gradient-primary gradient-text">
           EthioLingo
         </h1>
-        <p className="text-gray-600 mt-2">Admin Dashboard</p>
+        <p className="text-gray-600 mt-2">Content Management Dashboard</p>
+        <p className="text-sm text-gray-500 mt-1">For Content Managers & Administrators</p>
       </div>
 
       {/* Form */}
@@ -129,6 +154,13 @@ export default function SignInPage() {
           )}
         </motion.button>
       </form>
+
+      {/* Info box */}
+      <div className="mt-6 p-4 bg-primary-50 border border-primary-200 rounded-lg">
+        <p className="text-sm text-primary-800">
+          <strong>Note:</strong> Only Content Managers and Administrators can access this dashboard.
+        </p>
+      </div>
     </motion.div>
   );
 }
