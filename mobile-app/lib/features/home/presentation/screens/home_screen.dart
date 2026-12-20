@@ -4,8 +4,22 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../lessons/presentation/providers/lesson_provider.dart';
 import '../../../lessons/presentation/providers/user_stats_provider.dart';
+import '../../../lessons/domain/entities/level_entity.dart';
+import '../../../lessons/domain/entities/unit_entity.dart';
 import '../widgets/unit_card.dart';
 import '../widgets/stats_header.dart';
+
+// Helper function to flatten all units from all levels
+Future<List<UnitEntity>> _getAllUnits(WidgetRef ref, List<LevelEntity> levels) async {
+  final List<UnitEntity> allUnits = [];
+  
+  for (final level in levels) {
+    final units = await ref.read(unitsByLevelProvider(level.id).future);
+    allUnits.addAll(units);
+  }
+  
+  return allUnits;
+}
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -73,31 +87,55 @@ class HomeScreen extends ConsumerWidget {
               
               const SizedBox(height: 8),
               
-              // Levels and units
+              // Learning Path (units without level headers)
               Expanded(
                 child: levelsAsync.when(
                   data: (levels) {
                     if (levels.isEmpty) {
                       return const Center(
-                        child: Text('No levels available yet'),
+                        child: Text('No content available yet'),
                       );
                     }
 
-                    return ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: levels.length,
-                      itemBuilder: (context, index) {
-                        final level = levels[index];
-                        final unitsAsync = ref.watch(unitsByLevelProvider(level.id));
+                    // Flatten all units from all levels into a single list
+                    return FutureBuilder(
+                      future: _getAllUnits(ref, levels),
+                      builder: (context, AsyncSnapshot<List<UnitEntity>> snapshot) {
+                        if (!snapshot.hasData) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Level header
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              child: Row(
-                                children: [
+                        final allUnits = snapshot.data!;
+                        
+                        if (allUnits.isEmpty) {
+                          return const Center(
+                            child: Text('No units available yet'),
+                          );
+                        }
+
+                        return ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: allUnits.length,
+                          itemBuilder: (context, index) {
+                            final unit = allUnits[index];
+                            final isLocked = index > 0; // First unit unlocked, rest locked for now
+                            
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: UnitCard(
+                                unit: unit,
+                                isLocked: isLocked,
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (error, _) => Center(child: Text('Error: $error')),
+                ),
+              ),
                                   Container(
                                     width: 40,
                                     height: 40,

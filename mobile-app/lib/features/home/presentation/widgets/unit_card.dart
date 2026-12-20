@@ -7,10 +7,12 @@ import '../../../lessons/presentation/screens/unit_detail_screen.dart';
 
 class UnitCard extends ConsumerWidget {
   final UnitEntity unit;
+  final bool isLocked;
 
   const UnitCard({
     super.key,
     required this.unit,
+    this.isLocked = false,
   });
 
   @override
@@ -18,82 +20,100 @@ class UnitCard extends ConsumerWidget {
     final lessonsAsync = ref.watch(lessonsByUnitProvider(unit.id));
 
     return Card(
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => UnitDetailScreen(unit: unit),
-            ),
-          );
-        },
+      elevation: isLocked ? 1 : 3,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
+        side: isLocked
+            ? const BorderSide(color: AppColors.surfaceDark, width: 2)
+            : BorderSide.none,
+      ),
+      child: InkWell(
+        onTap: isLocked
+            ? null
+            : () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => UnitDetailScreen(unit: unit),
+                  ),
+                );
+              },
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: isLocked
+                ? null
+                : LinearGradient(
+                    colors: [
+                      AppColors.primary.withOpacity(0.1),
+                      AppColors.secondary.withOpacity(0.1),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Row(
             children: [
-              // Icon/Image
+              // Icon
               Container(
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
+                  color: isLocked
+                      ? AppColors.surfaceDark
+                      : AppColors.primary,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
-                  Icons.school,
-                  color: Colors.white,
-                  size: 32,
+                child: Icon(
+                  isLocked ? Icons.lock : Icons.school,
+                  size: 30,
+                  color: isLocked ? AppColors.textTertiary : Colors.white,
                 ),
               ),
-              
+
               const SizedBox(width: 16),
-              
-              // Unit info
+
+              // Content
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       unit.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.bold,
+                        color: isLocked
+                            ? AppColors.textSecondary
+                            : AppColors.textPrimary,
                       ),
                     ),
-                    if (unit.description != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        unit.description!,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textSecondary,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     lessonsAsync.when(
                       data: (lessons) => Text(
-                        '${lessons.length} lessons',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w500,
+                        isLocked
+                            ? 'Complete previous units to unlock'
+                            : '${lessons.length} lessons',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isLocked
+                              ? AppColors.textTertiary
+                              : AppColors.textSecondary,
                         ),
                       ),
-                      loading: () => const SizedBox.shrink(),
-                      error: (_, __) => const SizedBox.shrink(),
+                      loading: () => const Text('...'),
+                      error: (_, __) => const Text(''),
                     ),
                   ],
                 ),
               ),
-              
-              // Arrow
-              const Icon(
-                Icons.arrow_forward_ios,
-                color: AppColors.textTertiary,
+
+              // Arrow or lock icon
+              Icon(
+                isLocked ? Icons.lock : Icons.arrow_forward_ios,
+                color: isLocked ? AppColors.textTertiary : AppColors.primary,
                 size: 20,
               ),
             ],
