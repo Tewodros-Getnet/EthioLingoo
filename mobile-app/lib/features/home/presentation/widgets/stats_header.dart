@@ -4,10 +4,14 @@ import '../../../auth/domain/entities/user_entity.dart';
 
 class StatsHeader extends StatelessWidget {
   final UserEntity user;
+  final int totalXP;
+  final int currentStreak;
 
   const StatsHeader({
     super.key,
     required this.user,
+    required this.totalXP,
+    required this.currentStreak,
   });
 
   @override
@@ -72,7 +76,7 @@ class StatsHeader extends StatelessWidget {
             _StatBadge(
               icon: Icons.stars,
               label: 'XP',
-              value: user.totalXP.toString(),
+              value: totalXP.toString(),
               color: AppColors.xpGold,
             ),
             
@@ -82,7 +86,7 @@ class StatsHeader extends StatelessWidget {
             _StatBadge(
               icon: Icons.local_fire_department,
               label: 'Streak',
-              value: user.currentStreak.toString(),
+              value: currentStreak.toString(),
               color: AppColors.streakFire,
             ),
           ],

@@ -22,4 +22,10 @@ router.post('/complete', lessonController.completeLesson);
  */
 router.get('/:lessonId/progress', lessonController.getLessonProgress);
 
+/**
+ * GET /api/lessons/user/stats
+ * Get user's total XP and current streak
+ */
+router.get('/user/stats', lessonController.getUserStats);
+
 export default router;

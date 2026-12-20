@@ -6,6 +6,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/lesson_entity.dart';
 import '../../domain/entities/question_entity.dart';
 import '../providers/lesson_provider.dart';
+import '../providers/user_stats_provider.dart';
 import 'lesson_result_screen.dart';
 
 class LessonQuizScreen extends ConsumerStatefulWidget {
@@ -98,8 +99,8 @@ class _LessonQuizScreenState extends ConsumerState<LessonQuizScreen> {
       );
 
       if (mounted) {
-        // Refresh user data
-        ref.invalidate(authStateProvider);
+        // Refresh user stats
+        ref.invalidate(userStatsProvider);
 
         Navigator.pushReplacement(
           context,

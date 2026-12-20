@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../lessons/presentation/providers/lesson_provider.dart';
+import '../../../lessons/presentation/providers/user_stats_provider.dart';
 import '../widgets/unit_card.dart';
 import '../widgets/stats_header.dart';
 
@@ -47,10 +48,28 @@ class HomeScreen extends ConsumerWidget {
         data: (user) {
           if (user == null) return const SizedBox.shrink();
 
+          final userStatsAsync = ref.watch(userStatsProvider);
+
           return Column(
             children: [
               // Stats header
-              StatsHeader(user: user),
+              userStatsAsync.when(
+                data: (stats) => StatsHeader(
+                  user: user,
+                  totalXP: stats.totalXP,
+                  currentStreak: stats.currentStreak,
+                ),
+                loading: () => StatsHeader(
+                  user: user,
+                  totalXP: 0,
+                  currentStreak: 0,
+                ),
+                error: (_, __) => StatsHeader(
+                  user: user,
+                  totalXP: 0,
+                  currentStreak: 0,
+                ),
+              ),
               
               const SizedBox(height: 8),
               

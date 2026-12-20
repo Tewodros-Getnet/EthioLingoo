@@ -75,4 +75,30 @@ export class LessonController {
       next(error);
     }
   };
+
+  /**
+   * Get user's total XP
+   */
+  getUserStats = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new AppError('User not authenticated', 401);
+      }
+
+      const [totalXP, currentStreak] = await Promise.all([
+        this.lessonService.getUserTotalXP(req.user.uid),
+        this.lessonService.getUserStreak(req.user.uid)
+      ]);
+
+      res.status(200).json({
+        status: 'success',
+        data: {
+          totalXP,
+          currentStreak
+        }
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
