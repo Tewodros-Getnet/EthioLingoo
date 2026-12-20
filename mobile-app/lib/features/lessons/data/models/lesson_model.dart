@@ -19,15 +19,15 @@ class LessonModel extends LessonEntity {
     return LessonModel(
       id: id,
       title: json['title'] as String,
-      description: json['description'] as String?,
+      description: json['explanation'] as String?, // Maps to 'explanation' in our schema
       unitId: json['unitId'] as String,
-      levelId: json['levelId'] as String,
-      languageId: json['languageId'] as String,
-      orderIndex: (json['orderIndex'] as num).toInt(),
-      xpReward: (json['xpReward'] as num?)?.toInt() ?? 10,
-      iconUrl: json['iconUrl'] as String?,
+      levelId: '', // Not directly stored in lesson, fetch from unit
+      languageId: '', // Not directly stored in lesson, fetch from level
+      orderIndex: 0, // Not in current schema
+      xpReward: 10, // Default, could be calculated
+      iconUrl: null,
       status: json['status'] as String? ?? 'published',
-      estimatedDuration: (json['estimatedDuration'] as num?)?.toInt() ?? 5,
+      estimatedDuration: 5, // Default
     );
   }
 

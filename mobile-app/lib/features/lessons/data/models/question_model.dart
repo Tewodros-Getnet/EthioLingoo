@@ -15,17 +15,34 @@ class QuestionModel extends QuestionEntity {
   });
 
   factory QuestionModel.fromFirestore(Map<String, dynamic> json, String id) {
+    // Handle answerData field from Firestore schema
+    final answerData = json['answerData'] as Map<String, dynamic>?;
+    String correctAnswer = '';
+    
+    if (answerData != null) {
+      if (answerData.containsKey('correctIndex')) {
+        // Multiple choice - get answer from options array
+        final correctIndex = answerData['correctIndex'] as int;
+        final options = (json['options'] as List<dynamic>?)?.cast<String>() ?? [];
+        correctAnswer = options.isNotEmpty && correctIndex < options.length 
+            ? options[correctIndex] 
+            : '';
+      } else if (answerData.containsKey('correctAnswer')) {
+        correctAnswer = answerData['correctAnswer'] as String;
+      }
+    }
+    
     return QuestionModel(
       id: id,
       lessonId: json['lessonId'] as String,
       type: _questionTypeFromString(json['type'] as String),
       prompt: json['prompt'] as String,
-      imageUrl: json['imageUrl'] as String?,
-      audioUrl: json['audioUrl'] as String?,
+      imageUrl: null, // Not in current schema
+      audioUrl: json['audioAssetId'] as String?, // Maps to audioAssetId
       options: (json['options'] as List<dynamic>?)?.cast<String>() ?? [],
-      correctAnswer: json['correctAnswer'] as String,
-      explanation: json['explanation'] as String?,
-      orderIndex: (json['orderIndex'] as num).toInt(),
+      correctAnswer: correctAnswer,
+      explanation: null, // Not in current schema
+      orderIndex: (json['sequence'] as num?)?.toInt() ?? 0, // Maps to sequence
     );
   }
 
@@ -44,19 +61,17 @@ class QuestionModel extends QuestionEntity {
   }
 
   static QuestionType _questionTypeFromString(String type) {
-    switch (type) {
-      case 'multiple_choice':
+    switch (type.toLowerCase()) {
+      case 'multiplechoice':
         return QuestionType.multipleChoice;
-      case 'fill_in_the_blank':
-        return QuestionType.fillInTheBlank;
+      case 'translation':
+        return QuestionType.translate;
+      case 'listening':
+        return QuestionType.listenAndType;
       case 'matching':
         return QuestionType.matching;
-      case 'translate':
-        return QuestionType.translate;
-      case 'listen_and_type':
-        return QuestionType.listenAndType;
-      case 'speak_and_record':
-        return QuestionType.speakAndRecord;
+      case 'sentencebuilder':
+        return QuestionType.fillInTheBlank; // Map to closest type
       default:
         return QuestionType.multipleChoice;
     }

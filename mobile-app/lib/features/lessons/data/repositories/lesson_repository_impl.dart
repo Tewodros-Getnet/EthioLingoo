@@ -41,7 +41,7 @@ class LessonRepositoryImpl implements LessonRepository {
     final snapshot = await _firestore
         .collection('levels')
         .where('languageId', isEqualTo: languageId)
-        .orderBy('orderIndex')
+        .orderBy('sequence')
         .get();
 
     return snapshot.docs
@@ -54,7 +54,7 @@ class LessonRepositoryImpl implements LessonRepository {
     final snapshot = await _firestore
         .collection('units')
         .where('levelId', isEqualTo: levelId)
-        .orderBy('orderIndex')
+        .orderBy('sequence')
         .get();
 
     return snapshot.docs
@@ -68,7 +68,6 @@ class LessonRepositoryImpl implements LessonRepository {
         .collection('lessons')
         .where('unitId', isEqualTo: unitId)
         .where('status', isEqualTo: 'published')
-        .orderBy('orderIndex')
         .get();
 
     return snapshot.docs
@@ -90,9 +89,9 @@ class LessonRepositoryImpl implements LessonRepository {
   @override
   Future<List<QuestionEntity>> getQuestionsByLesson(String lessonId) async {
     final snapshot = await _firestore
-        .collection('questions')
+        .collection('exercises')
         .where('lessonId', isEqualTo: lessonId)
-        .orderBy('orderIndex')
+        .orderBy('sequence')
         .get();
 
     return snapshot.docs
@@ -130,8 +129,8 @@ class LessonRepositoryImpl implements LessonRepository {
   @override
   Future<ProgressEntity?> getLessonProgress(String userId, String lessonId) async {
     final snapshot = await _firestore
-        .collection('userProgress')
-        .where('userId', isEqualTo: userId)
+        .collection('lessonProgress')
+        .where('profileId', isEqualTo: userId)
         .where('lessonId', isEqualTo: lessonId)
         .orderBy('completedAt', descending: true)
         .limit(1)
