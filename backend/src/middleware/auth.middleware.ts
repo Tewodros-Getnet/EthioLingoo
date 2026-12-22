@@ -3,6 +3,9 @@ import { auth } from '../config/firebase';
 import { AppError } from '../utils/AppError';
 
 export interface AuthRequest extends Request {
+  body: any;
+  params: any;
+  query: any;
   user?: {
     uid: string;
     email?: string;

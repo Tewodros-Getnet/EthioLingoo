@@ -27,7 +27,7 @@ if (!admin.apps.length) {
   }
 }
 
-export const auth = admin.auth();
-export const db = admin.firestore();
+export const auth: ReturnType<typeof admin.auth> = admin.auth();
+export const db: ReturnType<typeof admin.firestore> = admin.firestore();
 
 console.log('✅ Firebase Admin SDK initialized');
