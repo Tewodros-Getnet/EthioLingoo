@@ -67,3 +67,7 @@ coverage/
 *.apk
 *.aab
 *.ipa
+
+backend/serviceAccountKey*
+backend/.env
+.env
