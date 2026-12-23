@@ -5,10 +5,10 @@ import { signOut } from 'firebase/auth';
 import { auth } from '../../lib/firebase';
 
 interface SidebarProps {
-  onClose: () => void;
+  isOpen?: boolean;
 }
 
-export default function Sidebar({ onClose }: SidebarProps) {
+export default function Sidebar({}: SidebarProps) {
   const user = useAuthStore((state) => state.user);
   const userRole = useAuthStore((state) => state.userRole);
 
@@ -19,7 +19,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
 
   // Navigation items for Content Manager
   const contentManagerItems = [
-    { to: '/', icon: '📊', label: 'Dashboard', end: true },
+    { to: '/', icon: '📊', label: 'Dashboard' },
     { to: '/languages', icon: '🌍', label: 'Languages' },
     { to: '/levels', icon: '📈', label: 'Levels' },
     { to: '/units', icon: '📚', label: 'Units' },
@@ -84,7 +84,6 @@ export default function Sidebar({ onClose }: SidebarProps) {
           >
             <NavLink
               to={item.to}
-              end={item.end}
               className={({ isActive }) =>
                 `flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
                   isActive

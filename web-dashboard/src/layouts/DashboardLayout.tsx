@@ -19,7 +19,7 @@ export default function DashboardLayout() {
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
             className="fixed inset-y-0 left-0 z-50"
           >
-            <Sidebar onClose={() => setSidebarOpen(false)} />
+            <Sidebar />
           </motion.div>
         )}
       </AnimatePresence>
