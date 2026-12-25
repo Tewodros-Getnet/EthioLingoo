@@ -44,15 +44,18 @@ service cloud.firestore {
     // users collection - Basic user accounts
     match /users/{userId} {
       allow read: if isAuthenticated();
-      allow write: if false; // Only Cloud Functions can write
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAuthenticated() && request.auth.uid == userId;
+      allow delete: if false;
     }
 
     // learnerProfiles collection - Learner-specific data
     match /learnerProfiles/{profileId} {
-      allow read: if isAuthenticated() && 
-                     (resource.data.userId == request.auth.uid || isSuperAdmin());
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && 
+                       (resource.data.userId == request.auth.uid || 
+                        profileId == request.auth.uid);
       allow delete: if false;
     }
 
@@ -108,32 +111,38 @@ service cloud.firestore {
 
     // enrollments collection
     match /enrollments/{enrollmentId} {
-      allow read: if isAuthenticated() &&
-                     (resource.data.profileId == request.auth.uid || isSuperAdmin());
-      allow create: if isAuthenticated() && request.resource.data.profileId == request.auth.uid;
-      allow update: if isAuthenticated() && resource.data.profileId == request.auth.uid;
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && 
+                       (resource.data.profileId == request.auth.uid || 
+                        resource.data.userId == request.auth.uid);
       allow delete: if false;
     }
 
     // lessonProgress collection
     match /lessonProgress/{progressId} {
-      allow read: if isAuthenticated() &&
-                     (resource.data.profileId == request.auth.uid || isSuperAdmin());
-      allow write: if false; // Only Cloud Functions can write
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && 
+                       (resource.data.profileId == request.auth.uid || 
+                        resource.data.userId == request.auth.uid);
+      allow delete: if false;
     }
 
     // xpTransactions collection
     match /xpTransactions/{transactionId} {
-      allow read: if isAuthenticated() &&
-                     (resource.data.profileId == request.auth.uid || isSuperAdmin());
-      allow write: if false; // Only Cloud Functions can write
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if false;
+      allow delete: if false;
     }
 
     // streaks collection
     match /streaks/{profileId} {
-      allow read: if isAuthenticated() && 
-                     (profileId == request.auth.uid || isSuperAdmin());
-      allow write: if false; // Only Cloud Functions can write
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && profileId == request.auth.uid;
+      allow delete: if false;
     }
 
     // ==========================================
@@ -143,19 +152,23 @@ service cloud.firestore {
     // contentSubmissions collection
     match /contentSubmissions/{submissionId} {
       allow read: if isContentManager();
-      allow write: if false; // Only Cloud Functions can write
+      allow create: if isAuthenticated();
+      allow update: if isContentManager();
+      allow delete: if isSuperAdmin();
     }
 
     // adminRoles collection
     match /adminRoles/{userId} {
       allow read: if isAuthenticated();
-      allow write: if false; // Only Cloud Functions can write
+      allow write: if isSuperAdmin();
     }
 
     // auditLogs collection
     match /auditLogs/{logId} {
       allow read: if isSuperAdmin();
-      allow write: if false; // Only Cloud Functions can write
+      allow create: if isAuthenticated();
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }
