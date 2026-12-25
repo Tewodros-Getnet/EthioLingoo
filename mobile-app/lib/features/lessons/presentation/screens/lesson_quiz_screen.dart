@@ -95,7 +95,7 @@ class _LessonQuizScreenState extends ConsumerState<LessonQuizScreen> {
         lessonId: widget.lesson.id,
         score: score,
         timeSpent: _stopwatch.elapsed.inSeconds,
-        answers: _answers.values.toList(),
+        answers: _answers.values.cast<Map<String, dynamic>>().toList(),
       );
 
       if (mounted) {
