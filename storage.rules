@@ -1,0 +1,52 @@
+rules_version = '2';
+
+/**
+ * EthioLingo Firebase Storage Security Rules
+ * Controls access to uploaded files (images, audio)
+ */
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function hasRole(role) {
+      return isAuthenticated() &&
+             firestore.exists(/databases/(default)/documents/adminRoles/$(request.auth.uid)) &&
+             firestore.get(/databases/(default)/documents/adminRoles/$(request.auth.uid)).data.roleName == role &&
+             firestore.get(/databases/(default)/documents/adminRoles/$(request.auth.uid)).data.isActive == true;
+    }
+    
+    function isSuperAdmin() {
+      return hasRole('superAdmin');
+    }
+    
+    function isContentManager() {
+      return hasRole('contentManager') || isSuperAdmin();
+    }
+    
+    // Audio assets - Public read, content managers can write
+    match /audio/{allPaths=**} {
+      allow read: if true; // Public access for learners
+      allow write: if isContentManager();
+      allow delete: if isSuperAdmin();
+    }
+    
+    // Images - Public read, content managers can write
+    match /images/{allPaths=**} {
+      allow read: if true;
+      allow write: if isContentManager();
+      allow delete: if isSuperAdmin();
+    }
+    
+    // User profile pictures
+    match /profiles/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+      allow delete: if isAuthenticated() && request.auth.uid == userId;
+    }
+  }
+}
