@@ -27,21 +27,22 @@ export default function Sidebar({}: SidebarProps) {
     { to: '/questions', icon: '❓', label: 'Questions' },
   ];
 
-  // Additional items for Admin only
-  const adminOnlyItems = [
+  // Additional items for SuperAdmin only
+  const superAdminOnlyItems = [
     { to: '/content-review', icon: '✅', label: 'Content Review' },
     { to: '/users', icon: '👥', label: 'Users' },
+    { to: '/pending-requests', icon: '📋', label: 'Pending Requests' },
   ];
 
   // Combine nav items based on role
-  const navItems = userRole === 'admin' 
-    ? [...contentManagerItems, ...adminOnlyItems]
+  const navItems = userRole === 'superAdmin' 
+    ? [...contentManagerItems, ...superAdminOnlyItems]
     : contentManagerItems;
 
   const getRoleBadge = () => {
-    if (userRole === 'admin') {
-      return { text: 'Administrator', color: 'bg-gradient-to-r from-error-500 to-error-600' };
-    } else if (userRole === 'content_manager') {
+    if (userRole === 'superAdmin') {
+      return { text: 'Super Admin', color: 'bg-gradient-to-r from-error-500 to-error-600' };
+    } else if (userRole === 'contentManager') {
       return { text: 'Content Manager', color: 'bg-gradient-to-r from-primary-500 to-primary-600' };
     }
     return { text: 'User', color: 'bg-gray-600' };

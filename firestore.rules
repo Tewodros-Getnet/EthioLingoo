@@ -170,5 +170,13 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if false;
     }
+
+    // accessRequests collection - For content creator applications
+    match /accessRequests/{requestId} {
+      allow read: if isSuperAdmin();
+      allow create: if true; // Anyone can apply
+      allow update: if isSuperAdmin();
+      allow delete: if isSuperAdmin();
+    }
   }
 }

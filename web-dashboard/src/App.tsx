@@ -7,6 +7,7 @@ import AuthLayout from './layouts/AuthLayout';
 
 // Pages
 import SignInPage from './pages/auth/SignInPage';
+import RequestAccessPage from './pages/auth/RequestAccessPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import LanguagesPage from './pages/languages/LanguagesPage';
 import LevelsPage from './pages/levels/LevelsPage';
@@ -15,6 +16,7 @@ import LessonsPage from './pages/lessons/LessonsPage';
 import QuestionsPage from './pages/questions/QuestionsPage';
 import ContentReviewPage from './pages/content/ContentReviewPage';
 import UsersPage from './pages/users/UsersPage';
+import PendingRequestsPage from './pages/admin/PendingRequestsPage';
 
 function App() {
   const { user } = useAuthStore();
@@ -24,6 +26,7 @@ function App() {
       {/* Auth Routes */}
       <Route path="/auth" element={<AuthLayout />}>
         <Route path="signin" element={<SignInPage />} />
+        <Route path="request-access" element={<RequestAccessPage />} />
         <Route index element={<Navigate to="/auth/signin" replace />} />
       </Route>
 
@@ -42,6 +45,7 @@ function App() {
         <Route path="questions" element={<QuestionsPage />} />
         <Route path="content-review" element={<ContentReviewPage />} />
         <Route path="users" element={<UsersPage />} />
+        <Route path="pending-requests" element={<PendingRequestsPage />} />
       </Route>
 
       {/* Redirect unknown routes */}

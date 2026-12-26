@@ -155,10 +155,16 @@ export default function SignInPage() {
         </motion.button>
       </form>
 
-      {/* Info box */}
-      <div className="mt-6 p-4 bg-primary-50 border border-primary-200 rounded-lg">
-        <p className="text-sm text-primary-800">
-          <strong>Note:</strong> Only Content Managers and Administrators can access this dashboard.
+      {/* Back to Sign In */}
+      <div className="mt-6 text-center">
+        <p className="text-sm text-gray-600">
+          Don't have access?{' '}
+          <button
+            onClick={() => navigate('/auth/request-access')}
+            className="font-medium text-primary-600 hover:text-primary-700"
+          >
+            Request Access
+          </button>
         </p>
       </div>
     </motion.div>
