@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { User } from 'firebase/auth';
 
-export type UserRole = 'learner' | 'content_manager' | 'admin';
+export type UserRole = 'learner' | 'contentManager' | 'superAdmin';
 
 interface AuthState {
   user: User | null;

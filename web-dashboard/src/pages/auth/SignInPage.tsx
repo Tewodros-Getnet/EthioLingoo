@@ -35,9 +35,9 @@ export default function SignInPage() {
         return;
       }
 
-      const userRole = roleDoc.data()?.role as UserRole;
+      const userRole = roleDoc.data()?.roleName as UserRole;
       
-      if (userRole !== 'content_manager' && userRole !== 'admin') {
+      if (userRole !== 'contentManager' && userRole !== 'superAdmin') {
         await auth.signOut();
         setError('Access denied. Insufficient permissions.');
         setLoading(false);
