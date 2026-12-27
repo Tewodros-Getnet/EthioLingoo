@@ -17,19 +17,19 @@ class _ExperienceLevelScreenState extends ConsumerState<ExperienceLevelScreen> {
   final levels = [
     {
       'id': 'beginner',
-      'emoji': '🌱',
+      'icon': Icons.star_border,
       'title': 'Complete beginner',
       'subtitle': 'I\'m new to ${''} //will be filled with language name
     },
     {
       'id': 'some_knowledge',
-      'emoji': '📖',
+      'icon': Icons.menu_book,
       'title': 'I know a little',
       'subtitle': 'I know some words and phrases'
     },
     {
       'id': 'intermediate',
-      'emoji': '🎓',
+      'icon': Icons.school,
       'title': 'I\'m intermediate',
       'subtitle': 'I can have simple conversations'
     },
@@ -91,7 +91,7 @@ class _ExperienceLevelScreenState extends ConsumerState<ExperienceLevelScreen> {
                     ...levels.map((level) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _LevelOption(
-                        emoji: level['emoji']!,
+                        icon: level['icon'] as IconData,
                         title: level['title']!,
                         subtitle: level['id'] == 'beginner' 
                             ? 'I\'m new to $languageName'
@@ -138,14 +138,14 @@ class _ExperienceLevelScreenState extends ConsumerState<ExperienceLevelScreen> {
 }
 
 class _LevelOption extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
   final String title;
   final String subtitle;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _LevelOption({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.isSelected,
@@ -171,7 +171,18 @@ class _LevelOption extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 32)),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.primary : AppColors.surfaceDark,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 32,
+                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

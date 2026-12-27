@@ -15,10 +15,10 @@ class _TimeCommitmentScreenState extends ConsumerState<TimeCommitmentScreen> {
   int? selectedMinutes;
 
   final timeOptions = [
-    {'minutes': 5, 'title': '5 min/day', 'subtitle': 'Casual', 'emoji': '☕'},
-    {'minutes': 10, 'title': '10 min/day', 'subtitle': 'Regular', 'emoji': '🎯'},
-    {'minutes': 15, 'title': '15 min/day', 'subtitle': 'Serious', 'emoji': '🔥'},
-    {'minutes': 20, 'title': '20 min/day', 'subtitle': 'Intense', 'emoji': '💪'},
+    {'minutes': 5, 'title': '5 min/day', 'subtitle': 'Casual', 'icon': Icons.coffee},
+    {'minutes': 10, 'title': '10 min/day', 'subtitle': 'Regular', 'icon': Icons.flag},
+    {'minutes': 15, 'title': '15 min/day', 'subtitle': 'Serious', 'icon': Icons.local_fire_department},
+    {'minutes': 20, 'title': '20 min/day', 'subtitle': 'Intense', 'icon': Icons.fitness_center},
   ];
 
   @override
@@ -78,7 +78,7 @@ class _TimeCommitmentScreenState extends ConsumerState<TimeCommitmentScreen> {
                     ...timeOptions.map((option) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _TimeOption(
-                        emoji: option['emoji'] as String,
+                        icon: option['icon'] as IconData,
                         title: option['title'] as String,
                         subtitle: option['subtitle'] as String,
                         minutes: option['minutes'] as int,
@@ -125,7 +125,7 @@ class _TimeCommitmentScreenState extends ConsumerState<TimeCommitmentScreen> {
 }
 
 class _TimeOption extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
   final String title;
   final String subtitle;
   final int minutes;
@@ -133,7 +133,7 @@ class _TimeOption extends StatelessWidget {
   final VoidCallback onTap;
 
   const _TimeOption({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.minutes,
@@ -160,7 +160,18 @@ class _TimeOption extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 32)),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.primary : AppColors.surfaceDark,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 28,
+                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

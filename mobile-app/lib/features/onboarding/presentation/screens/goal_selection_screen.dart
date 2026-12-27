@@ -15,13 +15,13 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
   String? selectedGoal;
 
   final goals = [
-    {'id': 'culture', 'icon': '🏛️', 'title': 'Learn about my culture'},
-    {'id': 'family', 'icon': '👨‍👩‍👧‍👦', 'title': 'Connect with family'},
-    {'id': 'travel', 'icon': '✈️', 'title': 'Travel to Ethiopia'},
-    {'id': 'work', 'icon': '💼', 'title': 'Advance my career'},
-    {'id': 'school', 'icon': '📚', 'title': 'Help with school'},
-    {'id': 'brain', 'icon': '🧠', 'title': 'Exercise my brain'},
-    {'id': 'other', 'icon': '💡', 'title': 'Other reason'},
+    {'id': 'culture', 'icon': Icons.museum, 'title': 'Learn about my culture'},
+    {'id': 'family', 'icon': Icons.family_restroom, 'title': 'Connect with family'},
+    {'id': 'travel', 'icon': Icons.flight_takeoff, 'title': 'Travel to Ethiopia'},
+    {'id': 'work', 'icon': Icons.work, 'title': 'Advance my career'},
+    {'id': 'school', 'icon': Icons.school, 'title': 'Help with school'},
+    {'id': 'brain', 'icon': Icons.psychology, 'title': 'Exercise my brain'},
+    {'id': 'other', 'icon': Icons.lightbulb, 'title': 'Other reason'},
   ];
 
   @override
@@ -81,7 +81,7 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
                     ...goals.map((goal) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _GoalOption(
-                        emoji: goal['icon']!,
+                        icon: goal['icon'] as IconData,
                         title: goal['title']!,
                         isSelected: selectedGoal == goal['id'],
                         onTap: () {
@@ -126,13 +126,13 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
 }
 
 class _GoalOption extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
   final String title;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _GoalOption({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.isSelected,
     required this.onTap,
@@ -157,7 +157,18 @@ class _GoalOption extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 32)),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.primary : AppColors.surfaceDark,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 28,
+                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Text(

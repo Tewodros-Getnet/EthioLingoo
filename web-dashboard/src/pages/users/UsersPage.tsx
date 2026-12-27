@@ -1,15 +1,8 @@
 import { useEffect, useState } from 'react';
-import { collection, getDocs, doc, updateDoc, setDoc, deleteDoc, query, where } from 'firebase/firestore';
+import { collection, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuthStore } from '../../store/authStore';
 import { motion } from 'framer-motion';
-
-interface User {
-  uid: string;
-  email: string;
-  displayName?: string;
-  createdAt?: any;
-}
 
 interface AdminRole {
   uid: string;

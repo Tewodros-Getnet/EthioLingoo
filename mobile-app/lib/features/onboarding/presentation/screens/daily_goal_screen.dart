@@ -15,9 +15,9 @@ class _DailyGoalScreenState extends ConsumerState<DailyGoalScreen> {
   int? selectedXP;
 
   final goals = [
-    {'xp': 10, 'title': 'Casual', 'subtitle': '5 min/day', 'emoji': '☕'},
-    {'xp': 20, 'title': 'Regular', 'subtitle': '10 min/day', 'emoji': '🎯'},
-    {'xp': 50, 'title': 'Serious', 'subtitle': '15 min/day', 'emoji': '🔥'},
+    {'xp': 10, 'title': 'Casual', 'subtitle': '5 min/day', 'icon': Icons.coffee},
+    {'xp': 20, 'title': 'Regular', 'subtitle': '10 min/day', 'icon': Icons.flag},
+    {'xp': 50, 'title': 'Serious', 'subtitle': '15 min/day', 'icon': Icons.local_fire_department},
   ];
 
   @override
@@ -88,7 +88,7 @@ class _DailyGoalScreenState extends ConsumerState<DailyGoalScreen> {
                     ...goals.map((goal) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _GoalOption(
-                        emoji: goal['emoji'] as String,
+                        icon: goal['icon'] as IconData,
                         title: goal['title'] as String,
                         subtitle: goal['subtitle'] as String,
                         xp: goal['xp'] as int,
@@ -162,7 +162,7 @@ class _DailyGoalScreenState extends ConsumerState<DailyGoalScreen> {
 }
 
 class _GoalOption extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
   final String title;
   final String subtitle;
   final int xp;
@@ -170,7 +170,7 @@ class _GoalOption extends StatelessWidget {
   final VoidCallback onTap;
 
   const _GoalOption({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.xp,
@@ -197,7 +197,18 @@ class _GoalOption extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 32)),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.xpGold : AppColors.surfaceDark,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 28,
+                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
