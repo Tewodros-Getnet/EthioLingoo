@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import StatsCard from '../../components/dashboard/StatsCard';
 import RecentActivity from '../../components/dashboard/RecentActivity';
+import { MdAdd, MdPeople, MdMenuBook, MdLanguage, MdLibraryBooks, MdQuestionAnswer } from 'react-icons/md';
 
 export default function DashboardPage() {
   return (
@@ -21,7 +22,7 @@ export default function DashboardPage() {
           className="px-6 py-3 bg-gradient-primary text-white rounded-lg shadow-lg hover:shadow-xl transition-all"
         >
           <span className="flex items-center space-x-2">
-            <span>➕</span>
+            <MdAdd className="text-xl" />
             <span>Add Content</span>
           </span>
         </motion.button>
@@ -33,28 +34,28 @@ export default function DashboardPage() {
           title="Total Users"
           value="1,234"
           change="+12%"
-          icon="👥"
+          icon={<MdPeople className="text-3xl" />}
           gradient="from-primary-500 to-primary-600"
         />
         <StatsCard
           title="Total Lessons"
           value="156"
           change="+8%"
-          icon="📖"
+          icon={<MdMenuBook className="text-3xl" />}
           gradient="from-success-500 to-success-600"
         />
         <StatsCard
           title="Pending Review"
           value="23"
           change="-5%"
-          icon="⏳"
+          icon={<MdQuestionAnswer className="text-3xl" />}
           gradient="from-warning-500 to-warning-600"
         />
         <StatsCard
           title="Active Learners"
           value="892"
           change="+18%"
-          icon="🔥"
+          icon={<MdPeople className="text-3xl" />}
           gradient="from-error-500 to-error-600"
         />
       </div>
@@ -76,22 +77,22 @@ export default function DashboardPage() {
           <h2 className="text-xl font-bold mb-4">Quick Actions</h2>
           <div className="space-y-3">
             <QuickActionButton
-              icon="🌍"
+              icon={<MdLanguage />}
               label="Add Language"
               color="primary"
             />
             <QuickActionButton
-              icon="📚"
+              icon={<MdLibraryBooks />}
               label="Create Unit"
               color="success"
             />
             <QuickActionButton
-              icon="📖"
+              icon={<MdMenuBook />}
               label="Add Lesson"
               color="warning"
             />
             <QuickActionButton
-              icon="❓"
+              icon={<MdQuestionAnswer />}
               label="Create Question"
               color="error"
             />
@@ -107,7 +108,7 @@ function QuickActionButton({
   label,
   color,
 }: {
-  icon: string;
+  icon: React.ReactNode;
   label: string;
   color: 'primary' | 'success' | 'warning' | 'error';
 }) {

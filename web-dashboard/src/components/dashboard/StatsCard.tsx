@@ -4,7 +4,7 @@ interface StatsCardProps {
   title: string;
   value: string;
   change: string;
-  icon: string;
+  icon: React.ReactNode;
   gradient: string;
 }
 
@@ -38,9 +38,9 @@ export default function StatsCard({ title, value, change, icon, gradient }: Stat
         <motion.div
           whileHover={{ rotate: 360 }}
           transition={{ duration: 0.5 }}
-          className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center shadow-lg`}
+          className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center text-white shadow-lg`}
         >
-          <span className="text-3xl">{icon}</span>
+          {icon}
         </motion.div>
       </div>
 
