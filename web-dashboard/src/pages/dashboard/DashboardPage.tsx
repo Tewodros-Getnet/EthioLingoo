@@ -1,9 +1,59 @@
 import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { db } from '../../lib/firebase';
 import StatsCard from '../../components/dashboard/StatsCard';
 import RecentActivity from '../../components/dashboard/RecentActivity';
 import { MdAdd, MdPeople, MdMenuBook, MdLanguage, MdLibraryBooks, MdQuestionAnswer } from 'react-icons/md';
 
 export default function DashboardPage() {
+  const [stats, setStats] = useState({
+    languages: 0,
+    levels: 0,
+    units: 0,
+    lessons: 0,
+    pendingReview: 0,
+    users: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadStats();
+  }, []);
+
+  const loadStats = async () => {
+    try {
+      const [
+        languagesSnap,
+        levelsSnap,
+        unitsSnap,
+        lessonsSnap,
+        pendingSnap,
+        usersSnap,
+      ] = await Promise.all([
+        getDocs(collection(db, 'languages')),
+        getDocs(collection(db, 'levels')),
+        getDocs(collection(db, 'units')),
+        getDocs(collection(db, 'lessons')),
+        getDocs(query(collection(db, 'lessons'), where('status', '==', 'pendingReview'))),
+        getDocs(collection(db, 'users')),
+      ]);
+
+      setStats({
+        languages: languagesSnap.size,
+        levels: levelsSnap.size,
+        units: unitsSnap.size,
+        lessons: lessonsSnap.size,
+        pendingReview: pendingSnap.size,
+        users: usersSnap.size,
+      });
+    } catch (error) {
+      console.error('Failed to load stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -29,36 +79,43 @@ export default function DashboardPage() {
       </motion.div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatsCard
-          title="Total Users"
-          value="1,234"
-          change="+12%"
-          icon={<MdPeople className="text-3xl" />}
-          gradient="from-primary-500 to-primary-600"
-        />
-        <StatsCard
-          title="Total Lessons"
-          value="156"
-          change="+8%"
-          icon={<MdMenuBook className="text-3xl" />}
-          gradient="from-success-500 to-success-600"
-        />
-        <StatsCard
-          title="Pending Review"
-          value="23"
-          change="-5%"
-          icon={<MdQuestionAnswer className="text-3xl" />}
-          gradient="from-warning-500 to-warning-600"
-        />
-        <StatsCard
-          title="Active Learners"
-          value="892"
-          change="+18%"
-          icon={<MdPeople className="text-3xl" />}
-          gradient="from-error-500 to-error-600"
-        />
-      </div>
+      {loading ? (
+        <div className="glass rounded-2xl p-12 text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto"></div>
+          <p className="text-gray-500 mt-4">Loading stats...</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StatsCard
+            title="Languages"
+            value={stats.languages.toString()}
+            change=""
+            icon={<MdLanguage className="text-3xl" />}
+            gradient="from-primary-500 to-primary-600"
+          />
+          <StatsCard
+            title="Levels"
+            value={stats.levels.toString()}
+            change=""
+            icon={<MdLibraryBooks className="text-3xl" />}
+            gradient="from-success-500 to-success-600"
+          />
+          <StatsCard
+            title="Units"
+            value={stats.units.toString()}
+            change=""
+            icon={<MdMenuBook className="text-3xl" />}
+            gradient="from-warning-500 to-warning-600"
+          />
+          <StatsCard
+            title="Lessons"
+            value={stats.lessons.toString()}
+            change=""
+            icon={<MdQuestionAnswer className="text-3xl" />}
+            gradient="from-error-500 to-error-600"
+          />
+        </div>
+      )}
 
       {/* Charts and Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
