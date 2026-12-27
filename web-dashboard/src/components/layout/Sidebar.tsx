@@ -3,6 +3,18 @@ import { motion } from 'framer-motion';
 import { useAuthStore } from '../../store/authStore';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../lib/firebase';
+import { 
+  MdDashboard, 
+  MdLanguage, 
+  MdTrendingUp, 
+  MdLibraryBooks, 
+  MdMenuBook, 
+  MdQuestionAnswer,
+  MdCheckCircle,
+  MdPeople,
+  MdPlaylistAddCheck
+} from 'react-icons/md';
+import { FiLogOut } from 'react-icons/fi';
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -19,19 +31,19 @@ export default function Sidebar({}: SidebarProps) {
 
   // Navigation items for Content Manager
   const contentManagerItems = [
-    { to: '/', icon: '📊', label: 'Dashboard' },
-    { to: '/languages', icon: '🌍', label: 'Languages' },
-    { to: '/levels', icon: '📈', label: 'Levels' },
-    { to: '/units', icon: '📚', label: 'Units' },
-    { to: '/lessons', icon: '📖', label: 'Lessons' },
-    { to: '/questions', icon: '❓', label: 'Questions' },
+    { to: '/', icon: MdDashboard, label: 'Dashboard' },
+    { to: '/languages', icon: MdLanguage, label: 'Languages' },
+    { to: '/levels', icon: MdTrendingUp, label: 'Levels' },
+    { to: '/units', icon: MdLibraryBooks, label: 'Units' },
+    { to: '/lessons', icon: MdMenuBook, label: 'Lessons' },
+    { to: '/questions', icon: MdQuestionAnswer, label: 'Questions' },
   ];
 
   // Additional items for SuperAdmin only
   const superAdminOnlyItems = [
-    { to: '/content-review', icon: '✅', label: 'Content Review' },
-    { to: '/users', icon: '👥', label: 'Users' },
-    { to: '/pending-requests', icon: '📋', label: 'Pending Requests' },
+    { to: '/content-review', icon: MdCheckCircle, label: 'Content Review' },
+    { to: '/users', icon: MdPeople, label: 'Users' },
+    { to: '/pending-requests', icon: MdPlaylistAddCheck, label: 'Pending Requests' },
   ];
 
   // Combine nav items based on role
@@ -93,7 +105,7 @@ export default function Sidebar({}: SidebarProps) {
                 }`
               }
             >
-              <span className="text-2xl">{item.icon}</span>
+              <item.icon className="text-xl" />
               <span className="font-medium">{item.label}</span>
             </NavLink>
           </motion.div>
@@ -120,7 +132,7 @@ export default function Sidebar({}: SidebarProps) {
           onClick={handleSignOut}
           className="mt-3 w-full flex items-center justify-center space-x-2 px-4 py-2 bg-error-500 hover:bg-error-600 rounded-lg transition-colors"
         >
-          <span>🚪</span>
+          <FiLogOut />
           <span>Sign Out</span>
         </motion.button>
       </div>
