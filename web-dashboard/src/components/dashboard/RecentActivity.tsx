@@ -45,12 +45,7 @@ export default function RecentActivity() {
         });
       });
 
-      // Sort by most recent
-      activitiesData.sort((a, b) => {
-        // Most recent first (simpler sort since we're just showing recent)
-        return 0;
-      });
-
+      // Sort by most recent (already sorted by createdAt desc from query)
       setActivities(activitiesData.slice(0, 4));
     } catch (error) {
       console.error('Failed to load activities:', error);
