@@ -3,12 +3,16 @@ import { Outlet } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '../components/layout/Sidebar';
 import Header from '../components/layout/Header';
+import DebugPanel from '../components/debug/DebugPanel';
 
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Debug Panel */}
+      <DebugPanel />
+      
       {/* Sidebar */}
       <AnimatePresence mode="wait">
         {sidebarOpen && (

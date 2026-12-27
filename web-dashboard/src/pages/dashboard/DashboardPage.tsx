@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import StatsCard from '../../components/dashboard/StatsCard';
@@ -7,6 +8,7 @@ import RecentActivity from '../../components/dashboard/RecentActivity';
 import { MdAdd, MdPeople, MdMenuBook, MdLanguage, MdLibraryBooks, MdQuestionAnswer } from 'react-icons/md';
 
 export default function DashboardPage() {
+  const navigate = useNavigate();
   const [stats, setStats] = useState({
     languages: 0,
     levels: 0,
@@ -69,6 +71,7 @@ export default function DashboardPage() {
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
+          onClick={() => navigate('/languages')}
           className="px-6 py-3 bg-gradient-primary text-white rounded-lg shadow-lg hover:shadow-xl transition-all"
         >
           <span className="flex items-center space-x-2">
@@ -137,21 +140,25 @@ export default function DashboardPage() {
               icon={<MdLanguage />}
               label="Add Language"
               color="primary"
+              onClick={() => navigate('/languages')}
             />
             <QuickActionButton
               icon={<MdLibraryBooks />}
               label="Create Unit"
               color="success"
+              onClick={() => navigate('/units')}
             />
             <QuickActionButton
               icon={<MdMenuBook />}
               label="Add Lesson"
               color="warning"
+              onClick={() => navigate('/lessons')}
             />
             <QuickActionButton
               icon={<MdQuestionAnswer />}
               label="Create Question"
               color="error"
+              onClick={() => navigate('/questions')}
             />
           </div>
         </motion.div>
@@ -164,10 +171,12 @@ function QuickActionButton({
   icon,
   label,
   color,
+  onClick,
 }: {
   icon: React.ReactNode;
   label: string;
   color: 'primary' | 'success' | 'warning' | 'error';
+  onClick: () => void;
 }) {
   const gradients = {
     primary: 'from-primary-500 to-primary-600',
@@ -180,6 +189,7 @@ function QuickActionButton({
     <motion.button
       whileHover={{ scale: 1.02, x: 5 }}
       whileTap={{ scale: 0.98 }}
+      onClick={onClick}
       className={`w-full flex items-center space-x-3 p-4 bg-gradient-to-r ${gradients[color]} text-white rounded-lg shadow-md hover:shadow-lg transition-all`}
     >
       <span className="text-2xl">{icon}</span>
