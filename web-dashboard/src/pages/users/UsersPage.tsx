@@ -1,320 +1,315 @@
-import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
-import { collection, getDocs, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
+import { collection, getDocs, doc, updateDoc, setDoc, deleteDoc, query, where } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
-import { Users, Shield, UserCheck, Mail } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
+import { motion } from 'framer-motion';
+
+interface User {
+  uid: string;
+  email: string;
+  displayName?: string;
+  createdAt?: any;
+}
 
 interface AdminRole {
-  id: string;
-  userId: string;
-  roleName: 'admin' | 'content_manager';
-  assignedBy: string;
-  assignedAt: any;
+  uid: string;
+  roleName: 'superAdmin' | 'contentManager';
   isActive: boolean;
+  email?: string;
+  name?: string;
+  createdAt?: any;
 }
 
 export default function UsersPage() {
-  const { user: currentUser } = useAuthStore();
-  const [adminRoles, setAdminRoles] = useState<AdminRole[]>([]);
+  const [adminUsers, setAdminUsers] = useState<AdminRole[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [processing, setProcessing] = useState(false);
-  const [formData, setFormData] = useState({
-    email: '',
-    roleName: 'content_manager' as 'admin' | 'content_manager',
-  });
+  const [processing, setProcessing] = useState<string | null>(null);
+  const userRole = useAuthStore((state) => state.userRole);
+  const currentUser = useAuthStore((state) => state.user);
 
-  useEffect(() => {
-    loadAdminRoles();
-  }, []);
+  const isSuperAdmin = userRole === 'superAdmin';
 
-  const loadAdminRoles = async () => {
+  const loadUsers = async () => {
     try {
+      // Load admin roles
       const rolesSnapshot = await getDocs(collection(db, 'adminRoles'));
-      setAdminRoles(rolesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as AdminRole[]);
+      const roles = rolesSnapshot.docs.map(doc => ({
+        uid: doc.id,
+        ...doc.data()
+      })) as AdminRole[];
+
+      setAdminUsers(roles);
     } catch (error) {
-      console.error('Failed to load admin roles:', error);
+      console.error('Error loading users:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleAssignRole = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  const handleToggleActive = async (user: AdminRole) => {
+    if (!isSuperAdmin) {
+      alert('Only Super Admins can modify user status');
+      return;
+    }
+
+    if (user.uid === currentUser?.uid) {
+      alert('You cannot deactivate your own account');
+      return;
+    }
+
+    const newStatus = !user.isActive;
+    const action = newStatus ? 'activate' : 'deactivate';
     
-    if (!formData.email.trim()) {
-      alert('Please enter a valid email address.');
+    if (!confirm(`Are you sure you want to ${action} ${user.email}?`)) return;
+
+    setProcessing(user.uid);
+    try {
+      await updateDoc(doc(db, 'adminRoles', user.uid), {
+        isActive: newStatus
+      });
+
+      setAdminUsers(adminUsers.map(u => 
+        u.uid === user.uid ? { ...u, isActive: newStatus } : u
+      ));
+
+      alert(`User ${action}d successfully`);
+    } catch (error) {
+      console.error('Error updating user:', error);
+      alert('Failed to update user status');
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const handleChangeRole = async (user: AdminRole) => {
+    if (!isSuperAdmin) {
+      alert('Only Super Admins can change user roles');
       return;
     }
 
-    // Check if role already exists
-    const existingRole = adminRoles.find(
-      r => r.userId === formData.email && r.roleName === formData.roleName && r.isActive
+    if (user.uid === currentUser?.uid) {
+      alert('You cannot change your own role');
+      return;
+    }
+
+    const newRole = user.roleName === 'superAdmin' ? 'contentManager' : 'superAdmin';
+    
+    if (!confirm(`Change ${user.email}'s role to ${newRole}?`)) return;
+
+    setProcessing(user.uid);
+    try {
+      await updateDoc(doc(db, 'adminRoles', user.uid), {
+        roleName: newRole
+      });
+
+      setAdminUsers(adminUsers.map(u => 
+        u.uid === user.uid ? { ...u, roleName: newRole } : u
+      ));
+
+      alert('Role updated successfully');
+    } catch (error) {
+      console.error('Error updating role:', error);
+      alert('Failed to update role');
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const handleRemoveAccess = async (user: AdminRole) => {
+    if (!isSuperAdmin) {
+      alert('Only Super Admins can remove access');
+      return;
+    }
+
+    if (user.uid === currentUser?.uid) {
+      alert('You cannot remove your own access');
+      return;
+    }
+
+    if (!confirm(`Remove dashboard access for ${user.email}? They will become a regular learner.`)) return;
+
+    setProcessing(user.uid);
+    try {
+      await deleteDoc(doc(db, 'adminRoles', user.uid));
+
+      setAdminUsers(adminUsers.filter(u => u.uid !== user.uid));
+
+      alert('Access removed successfully');
+    } catch (error) {
+      console.error('Error removing access:', error);
+      alert('Failed to remove access');
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const getRoleBadge = (role: string) => {
+    if (role === 'superAdmin') {
+      return (
+        <span className="px-3 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+          Super Admin
+        </span>
+      );
+    }
+    return (
+      <span className="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+        Content Manager
+      </span>
     );
+  };
 
-    if (existingRole) {
-      alert('This user already has the selected role.');
-      return;
+  const getStatusBadge = (isActive: boolean) => {
+    if (isActive) {
+      return (
+        <span className="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+          Active
+        </span>
+      );
     }
-
-    if (!confirm(`Assign ${formData.roleName} role to ${formData.email}?`)) return;
-
-    setProcessing(true);
-    try {
-      await addDoc(collection(db, 'adminRoles'), {
-        userId: formData.email, // In production, you'd look up the actual user ID from Firebase Auth
-        roleName: formData.roleName,
-        assignedBy: currentUser?.uid || 'unknown',
-        assignedAt: serverTimestamp(),
-        isActive: true,
-      });
-
-      // Create audit log
-      await addDoc(collection(db, 'auditLogs'), {
-        logId: `log_${Date.now()}`,
-        actorId: currentUser?.uid,
-        action: 'assign_role',
-        targetId: formData.email,
-        targetType: 'user',
-        details: `Assigned ${formData.roleName} role`,
-        timestamp: serverTimestamp(),
-      });
-
-      alert(`Role assigned successfully to ${formData.email}`);
-      setShowModal(false);
-      setFormData({ email: '', roleName: 'content_manager' });
-      loadAdminRoles();
-    } catch (error) {
-      console.error('Failed to assign role:', error);
-      alert('Failed to assign role. Please try again.');
-    } finally {
-      setProcessing(false);
-    }
+    return (
+      <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+        Inactive
+      </span>
+    );
   };
 
-  const handleToggleRole = async (role: AdminRole) => {
-    const action = role.isActive ? 'deactivate' : 'activate';
-    if (!confirm(`${action.charAt(0).toUpperCase() + action.slice(1)} ${role.roleName} role for ${role.userId}?`)) return;
-
-    setProcessing(true);
-    try {
-      const roleRef = doc(db, 'adminRoles', role.id);
-      await updateDoc(roleRef, {
-        isActive: !role.isActive,
-        updatedAt: serverTimestamp(),
-      });
-
-      // Create audit log
-      await addDoc(collection(db, 'auditLogs'), {
-        logId: `log_${Date.now()}`,
-        actorId: currentUser?.uid,
-        action: `${action}_role`,
-        targetId: role.userId,
-        targetType: 'user',
-        details: `${action.charAt(0).toUpperCase() + action.slice(1)}d ${role.roleName} role`,
-        timestamp: serverTimestamp(),
-      });
-
-      loadAdminRoles();
-    } catch (error) {
-      console.error('Failed to toggle role:', error);
-      alert('Failed to update role status.');
-    } finally {
-      setProcessing(false);
-    }
-  };
-
-  const getRoleBadgeColor = (roleName: string) => {
-    return roleName === 'admin' 
-      ? 'bg-purple-100 text-purple-700 border-purple-200' 
-      : 'bg-blue-100 text-blue-700 border-blue-200';
-  };
-
-  const getRoleIcon = (roleName: string) => {
-    return roleName === 'admin' ? <Shield size={16} /> : <UserCheck size={16} />;
-  };
-
-  const formatDate = (timestamp: any) => {
-    if (!timestamp) return 'N/A';
-    try {
-      return timestamp.toDate().toLocaleDateString();
-    } catch {
-      return 'N/A';
-    }
-  };
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      </div>
+    );
+  }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="space-y-6"
-    >
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
-          <p className="text-gray-500 mt-1">Manage admin roles and permissions</p>
+          <p className="text-gray-600 mt-2">
+            Manage dashboard access and roles
+            {!isSuperAdmin && ' (Read-only view)'}
+          </p>
         </div>
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => setShowModal(true)}
-          className="px-6 py-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
-        >
-          <UserCheck size={20} />
-          Assign Role
-        </motion.button>
+        
+        <div className="text-sm text-gray-500">
+          Total: {adminUsers.length} users
+        </div>
       </div>
 
-      {loading ? (
-        <div className="glass rounded-2xl p-12 text-center">
-          <div className="animate-spin w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full mx-auto"></div>
-          <p className="text-gray-500 mt-4">Loading users...</p>
+      {!isSuperAdmin && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <p className="text-sm text-yellow-800">
+            <strong>Note:</strong> You have read-only access. Only Super Admins can modify user roles and permissions.
+          </p>
         </div>
-      ) : (
-        <div className="space-y-4">
-          {adminRoles.map((role) => (
-            <motion.div
-              key={role.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="glass rounded-xl p-5 hover:shadow-xl transition-all"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                    role.roleName === 'admin' 
-                      ? 'bg-gradient-to-br from-purple-400 to-purple-600' 
-                      : 'bg-gradient-to-br from-blue-400 to-blue-600'
-                  }`}>
-                    <Users className="text-white" size={24} />
-                  </div>
-                  
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-bold text-gray-900">{role.userId}</h3>
-                      {!role.isActive && (
-                        <span className="px-2 py-1 bg-red-100 text-red-700 text-xs font-medium rounded">
-                          Inactive
-                        </span>
+      )}
+
+      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                User
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Role
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Status
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Joined
+              </th>
+              {isSuperAdmin && (
+                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {adminUsers.map((user) => (
+              <motion.tr
+                key={user.uid}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="hover:bg-gray-50"
+              >
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 h-10 w-10 bg-gradient-primary rounded-full flex items-center justify-center text-white font-bold">
+                      {user.email?.charAt(0).toUpperCase() || '?'}
+                    </div>
+                    <div className="ml-4">
+                      <div className="text-sm font-medium text-gray-900">
+                        {user.name || 'Unknown'}
+                      </div>
+                      <div className="text-sm text-gray-500">{user.email}</div>
+                      {user.uid === currentUser?.uid && (
+                        <span className="text-xs text-primary-600 font-medium">(You)</span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center gap-1 ${getRoleBadgeColor(role.roleName)}`}>
-                        {getRoleIcon(role.roleName)}
-                        {role.roleName === 'admin' ? 'Administrator' : 'Content Manager'}
-                      </span>
-                      <span className="text-xs text-gray-500">
-                        Assigned {formatDate(role.assignedAt)}
-                      </span>
-                    </div>
                   </div>
-                </div>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  {getRoleBadge(user.roleName)}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap">
+                  {getStatusBadge(user.isActive)}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {user.createdAt?.toDate?.()?.toLocaleDateString() || 'Unknown'}
+                </td>
+                {isSuperAdmin && (
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <div className="flex gap-2 justify-end">
+                      {user.uid !== currentUser?.uid && (
+                        <>
+                          <button
+                            onClick={() => handleChangeRole(user)}
+                            disabled={processing === user.uid}
+                            className="text-primary-600 hover:text-primary-900 disabled:opacity-50"
+                          >
+                            {user.roleName === 'superAdmin' ? 'Demote' : 'Promote'}
+                          </button>
+                          <button
+                            onClick={() => handleToggleActive(user)}
+                            disabled={processing === user.uid}
+                            className="text-yellow-600 hover:text-yellow-900 disabled:opacity-50"
+                          >
+                            {user.isActive ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button
+                            onClick={() => handleRemoveAccess(user)}
+                            disabled={processing === user.uid}
+                            className="text-red-600 hover:text-red-900 disabled:opacity-50"
+                          >
+                            Remove
+                          </button>
+                        </>
+                      )}
+                      {user.uid === currentUser?.uid && (
+                        <span className="text-gray-400 italic">Cannot modify self</span>
+                      )}
+                    </div>
+                  </td>
+                )}
+              </motion.tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-                <button
-                  onClick={() => handleToggleRole(role)}
-                  disabled={processing}
-                  className={`px-4 py-2 rounded-lg transition-colors font-medium text-sm ${
-                    role.isActive 
-                      ? 'bg-red-100 text-red-700 hover:bg-red-200' 
-                      : 'bg-green-100 text-green-700 hover:bg-green-200'
-                  } disabled:opacity-50`}
-                >
-                  {role.isActive ? 'Revoke' : 'Activate'}
-                </button>
-              </div>
-            </motion.div>
-          ))}
+      {adminUsers.length === 0 && (
+        <div className="text-center py-12 text-gray-500">
+          No users found
         </div>
       )}
-
-      {adminRoles.length === 0 && !loading && (
-        <div className="glass rounded-2xl p-12 text-center">
-          <Users size={48} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 text-lg">No admin roles assigned yet</p>
-          <p className="text-gray-400 text-sm mt-2">Click "Assign Role" to give someone admin or content manager access</p>
-        </div>
-      )}
-
-      {/* Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6"
-          >
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Assign Admin Role</h2>
-            
-            <form onSubmit={handleAssignRole} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  User Email *
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                  <input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="user@example.com"
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  />
-                </div>
-                <p className="text-xs text-gray-500 mt-1">
-                  The user must already have an account in Firebase
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Role *
-                </label>
-                <select
-                  required
-                  value={formData.roleName}
-                  onChange={(e) => setFormData({ ...formData, roleName: e.target.value as 'admin' | 'content_manager' })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                >
-                  <option value="content_manager">Content Manager</option>
-                  <option value="admin">Administrator</option>
-                </select>
-              </div>
-
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-800">
-                  <strong>Content Manager:</strong> Can create and edit content, submit for review
-                </p>
-                <p className="text-sm text-blue-800 mt-2">
-                  <strong>Administrator:</strong> All content manager permissions + approve/reject content + manage users
-                </p>
-              </div>
-
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowModal(false);
-                    setFormData({ email: '', roleName: 'content_manager' });
-                  }}
-                  disabled={processing}
-                  className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={processing}
-                  className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50"
-                >
-                  {processing ? 'Assigning...' : 'Assign Role'}
-                </button>
-              </div>
-            </form>
-          </motion.div>
-        </div>
-      )}
-    </motion.div>
+    </div>
   );
 }
